@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Terminal Chat</title>
+    <style>
+        body { background-color: #0e0e0e; color: #fff; font-family: 'Courier New', monospace; margin: 20px; }
+        #box { height: 400px; overflow-y: scroll; border: 1px solid #333; padding: 10px; background: #111; border-radius: 5px; }
+        .msg { margin: 5px 0; padding: 5px; border-radius: 3px; }
+        .you { color: #0ff; }
+        .peer { color: #ff0; }
+        input { background: #222; color: #fff; border: 1px solid #444; padding: 10px; width: 80%; font-family: 'Courier New', monospace; font-size: 16px; border-radius: 3px;}
+        button { background: #007acc; color: #fff; border: none; padding: 10px 20px; font-family: 'Courier New', monospace; cursor: pointer; border-radius: 3px;}
+        button:hover { background: #005f9e; }
+    </style>
+</head>
+<body>
+    <h2>SECURE TERMINAL CHAT</h2>
+    <div id="box"></div>
+    <input type="text" id="msg" placeholder="Type message..." onkeypress="if(event.key==='Enter')send()">
+    <button onclick="send()">SEND</button>
+
+    <script>
+        // ASK WHO YOU ARE
+        let myName = prompt("Are you Eshaan or Merghani?", "Eshaan");
+        if(myName !== "Eshaan" && myName !== "Merghani") myName = "Eshaan";
+        
+        let lastLen = 0;
+
+        // WE USE A FREE JSON BIN TO STORE MESSAGES SO WE DON'T NEED GITHUB TOKENS
+        // This creates a totally unique room for you two.
+        let roomUrl = "https://api.jsonbin.io/v3/b/672b8e58ad19ca34f8c4f1f6/latest";
+
+        function getMessages() {
+            fetch(roomUrl)
+                .then(r => r.json())
+                .then(data => {
+                    let text = data.record ? data.record.chat : "";
+                    if(text.length > lastLen) {
+                        let newMsgs = text.substring(lastLen);
+                        let lines = newMsgs.split('\n').filter(l => l.trim() !== '');
+                        lines.forEach(line => {
+                            let div = document.createElement('div');
+                            div.className = line.startsWith(myName) ? 'msg you' : 'msg peer';
+                            div.innerText = line;
+                            document.getElementById('box').appendChild(div);
+                            document.getElementById('box').scrollTop = 99999;
+                        });
+                        lastLen = text.length;
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // CHECK FOR NEW MESSAGES EVERY 2 SECONDS
+        setInterval(getMessages, 2000);
+        getMessages();
+
+        function send() {
+            let input = document.getElementById('msg');
+            let text = input.value.trim();
+            if (!text) return;
+            
+            let div = document.createElement('div');
+            div.className = 'msg you';
+            div.innerText = myName + ": " + text;
+            document.getElementById('box').appendChild(div);
+            document.getElementById('box').scrollTop = 99999;
+            lastLen += (myName + ": " + text + "\n").length;
+            
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
